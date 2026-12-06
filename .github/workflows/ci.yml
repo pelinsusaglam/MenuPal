@@ -1,0 +1,30 @@
+name: C Build & Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            cc: gcc
+          - os: ubuntu-latest
+            cc: clang
+          - os: macos-latest
+            cc: clang
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and run tests (${{ matrix.cc }})
+        run: make CC=${{ matrix.cc }} test
+
+      - name: Run AddressSanitizer & UBSan (${{ matrix.cc }})
+        run: make CC=${{ matrix.cc }} sanitize
